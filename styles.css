@@ -58,6 +58,7 @@ p { margin: 0 0 1rem; }
 .hero::after { content: ''; position: absolute; inset: auto 0 0; height: 32%; background: linear-gradient(transparent, var(--ink)); }
 .hero-content { position: relative; z-index: 1; width: min(calc(100% - 2rem), 760px); max-width: none; margin-inline: auto; padding: 7rem 0 9rem; }
 .hero h1 span { color: var(--gold-bright); }
+.hero-content > .button-row, .hero-content > .trust-row { justify-content: center; }
 .trust-row { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; margin-top: 2rem; color: var(--muted); font-size: .86rem; }
 .trust-row span::before { content: '◆'; color: var(--gold); margin-right: .5rem; }
 .hero-commercial { position: relative; width: min(100%, 360px); margin: 1.25rem auto 0; }

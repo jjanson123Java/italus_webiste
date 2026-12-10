@@ -12,6 +12,7 @@ test('compact centered player follows the last feature and starts without contro
   assert.match(html, /Token budgets<\/span><\/div>\s*<figure class="hero-commercial">\s*<video[^>]*muted loop playsinline/);
   assert.doesNotMatch(html.match(/<video\b[^>]*>/)[0], /\bcontrols\b/);
   assert.match(css, /\.hero-commercial \{[^}]*width: min\(100%, 360px\); margin: 1\.25rem auto 0/);
+  assert.match(css, /\.hero-content > \.button-row, \.hero-content > \.trust-row \{ justify-content: center; \}/);
 });
 
 for (const reducedMotion of [false, true]) {
