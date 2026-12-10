@@ -11,6 +11,7 @@ const returnInline = () => {
 const enterFullscreen = () => {
   video.controls = true;
   video.muted = false;
+  video.currentTime = 0;
   play();
 };
 

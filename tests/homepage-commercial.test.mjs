@@ -41,11 +41,13 @@ for (const reducedMotion of [false, true]) {
     assert.equal(document.fullscreenElement, video);
     assert.equal(video.controls, true);
     assert.equal(video.muted, false);
+    assert.equal(video.currentTime, 0);
+    video.currentTime = 12;
     document.fullscreenElement = null;
     handlers.fullscreen();
     assert.equal(video.controls, false);
     assert.equal(video.muted, true);
-    assert.equal(video.currentTime, 48);
+    assert.equal(video.currentTime, 12);
     handlers.toggle();
     assert.equal(video.paused, true);
   });
