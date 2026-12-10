@@ -19,7 +19,7 @@ for (const reducedMotion of [false, true]) {
     const handlers = {};
     const button = key => ({ hidden: true, setAttribute() {}, addEventListener: (_, fn) => { handlers[key] = fn; } });
     const video = {
-      controls: false, paused: true, plays: 0,
+      controls: false, muted: true, paused: true, plays: 0, currentTime: 48,
       play() { this.plays++; this.paused = false; return Promise.resolve(); },
       pause() { this.paused = true; },
       requestFullscreen() { document.fullscreenElement = this; return Promise.resolve(); },
@@ -39,10 +39,13 @@ for (const reducedMotion of [false, true]) {
     await handlers.expand();
     assert.equal(document.fullscreenElement, video);
     assert.equal(video.controls, true);
+    assert.equal(video.muted, false);
     document.fullscreenElement = null;
     handlers.fullscreen();
     assert.equal(video.controls, false);
+    assert.equal(video.muted, true);
+    assert.equal(video.currentTime, 48);
     handlers.toggle();
-    assert.equal(video.paused, !reducedMotion);
+    assert.equal(video.paused, true);
   });
 }

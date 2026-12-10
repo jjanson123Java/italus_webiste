@@ -4,7 +4,15 @@ const toggle = document.querySelector('#italus-commercial-toggle');
 
 const play = () => video.play().catch(() => { /* Browser may block autoplay. */ });
 const syncToggle = () => toggle.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
-const hideControls = () => { video.controls = false; };
+const returnInline = () => {
+  video.muted = true;
+  video.controls = false;
+};
+const enterFullscreen = () => {
+  video.controls = true;
+  video.muted = false;
+  play();
+};
 
 toggle.hidden = false;
 toggle.addEventListener('click', () => video.paused ? play() : video.pause());
@@ -15,20 +23,25 @@ syncToggle();
 if (video.requestFullscreen || video.webkitEnterFullscreen) {
   expand.hidden = false;
   expand.addEventListener('click', async () => {
-    video.controls = true;
     try {
-      if (video.requestFullscreen) await video.requestFullscreen();
-      else video.webkitEnterFullscreen();
+      if (video.requestFullscreen) {
+        const request = video.requestFullscreen();
+        enterFullscreen();
+        await request;
+      } else {
+        enterFullscreen();
+        video.webkitEnterFullscreen();
+      }
     } catch {
       if (video.webkitEnterFullscreen) {
-        try { video.webkitEnterFullscreen(); } catch { hideControls(); }
-      } else hideControls();
+        try { enterFullscreen(); video.webkitEnterFullscreen(); } catch { returnInline(); }
+      } else returnInline();
     }
   });
 }
 document.addEventListener('fullscreenchange', () => {
-  if (document.fullscreenElement !== video) hideControls();
+  if (document.fullscreenElement !== video) returnInline();
 });
-video.addEventListener('webkitendfullscreen', hideControls);
+video.addEventListener('webkitendfullscreen', returnInline);
 
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play();
