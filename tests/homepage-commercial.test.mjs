@@ -3,30 +3,46 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const script = readFileSync(new URL('../js/homepage-commercial.mjs', import.meta.url), 'utf8');
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const html = read('../index.html');
+const css = read('../styles.css');
+const script = read('../js/homepage-commercial.mjs');
 
-test('video follows the feature list and provides controls, muted looping and inline playback', () => {
-  assert.match(html, /Token budgets<\/span><\/div>\s*<figure class="hero-commercial">\s*<video[^>]*controls muted loop playsinline/);
-  assert.match(html, /src="assets\/why-choose-italus\.mp4"/);
+test('compact centered player follows the last feature and starts without controls', () => {
+  assert.match(html, /Token budgets<\/span><\/div>\s*<figure class="hero-commercial">\s*<video[^>]*muted loop playsinline/);
+  assert.doesNotMatch(html.match(/<video\b[^>]*>/)[0], /\bcontrols\b/);
+  assert.match(css, /\.hero-commercial \{[^}]*width: min\(100%, 360px\); margin: 1\.25rem auto 0/);
 });
 
 for (const reducedMotion of [false, true]) {
-  test(`restart and autoplay with reduced motion = ${reducedMotion}`, () => {
-    let plays = 0;
-    let click;
-    const video = { currentTime: 43, play: () => { plays++; return Promise.resolve(); } };
-    const restart = { hidden: true, addEventListener: (event, fn) => { assert.equal(event, 'click'); click = fn; } };
-    runInNewContext(script, {
-      document: { querySelector: id => id === '#italus-commercial' ? video : restart },
-      window: { matchMedia: query => { assert.match(query, /prefers-reduced-motion/); return { matches: reducedMotion }; } },
-    });
-    assert.equal(plays, reducedMotion ? 0 : 1);
-    assert.equal(restart.hidden, false);
-    video.muted = false;
-    click();
-    assert.equal(video.currentTime, 0);
-    assert.equal(video.muted, false);
-    assert.equal(plays, reducedMotion ? 1 : 2);
+  test(`fullscreen and inline playback with reduced motion = ${reducedMotion}`, async () => {
+    const handlers = {};
+    const button = key => ({ hidden: true, setAttribute() {}, addEventListener: (_, fn) => { handlers[key] = fn; } });
+    const video = {
+      controls: false, paused: true, plays: 0,
+      play() { this.plays++; this.paused = false; return Promise.resolve(); },
+      pause() { this.paused = true; },
+      requestFullscreen() { document.fullscreenElement = this; return Promise.resolve(); },
+      addEventListener() {},
+    };
+    const expand = button('expand');
+    const toggle = button('toggle');
+    const document = {
+      fullscreenElement: null,
+      querySelector: id => ({ '#italus-commercial': video, '#italus-commercial-expand': expand, '#italus-commercial-toggle': toggle })[id],
+      addEventListener: (_, fn) => { handlers.fullscreen = fn; },
+    };
+    runInNewContext(script, { document, window: { matchMedia: () => ({ matches: reducedMotion }) } });
+    assert.equal(video.plays, reducedMotion ? 0 : 1);
+    assert.equal(expand.hidden, false);
+    assert.equal(video.controls, false);
+    await handlers.expand();
+    assert.equal(document.fullscreenElement, video);
+    assert.equal(video.controls, true);
+    document.fullscreenElement = null;
+    handlers.fullscreen();
+    assert.equal(video.controls, false);
+    handlers.toggle();
+    assert.equal(video.paused, !reducedMotion);
   });
 }

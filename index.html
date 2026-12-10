@@ -10,11 +10,14 @@
 <main id="main">
 <section class="hero"><div class="container hero-content" data-reveal><p class="eyebrow">The narrative studio for author-led AI</p><h1>Your story. Your rules. <span>AI at your direction.</span></h1><p class="lede">Italus helps novelists build with AI while protecting canon, enforcing prose rules, reviewing every revision, and recording the creative journey from first prompt to final chapter.</p><div class="button-row"><a class="button" href="updates.html#waitlist">Join the waitlist</a><a class="button secondary" href="contact.html">Request early access</a><a class="button ghost" href="studio.html">Preview the studio</a></div><div class="trust-row"><span>Author-controlled canon</span><span>Prose guardrails</span><span>Creation ledger</span><span>Token budgets</span></div>
 <figure class="hero-commercial">
-  <video id="italus-commercial" controls muted loop playsinline preload="none" width="1920" height="1080" poster="assets/why-choose-italus-poster.jpg" aria-label="Why Choose Italus commercial">
+  <video id="italus-commercial" muted loop playsinline preload="none" width="1920" height="1080" poster="assets/why-choose-italus-poster.jpg" aria-label="Why Choose Italus commercial">
     <source src="assets/why-choose-italus.mp4" type="video/mp4">
     <a href="assets/why-choose-italus.mp4">Watch the Italus commercial</a>
   </video>
-  <figcaption><button type="button" id="italus-commercial-restart" aria-controls="italus-commercial" hidden>Restart video</button></figcaption>
+  <button class="hero-commercial-toggle" id="italus-commercial-toggle" type="button" aria-controls="italus-commercial" aria-label="Pause video" hidden></button>
+  <button class="hero-commercial-expand" id="italus-commercial-expand" type="button" aria-controls="italus-commercial" aria-label="Watch fullscreen" title="Watch fullscreen" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+  </button>
 </figure>
 </div></section>
 <script type="module" src="js/homepage-commercial.mjs"></script>
